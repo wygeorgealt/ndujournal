@@ -8,11 +8,11 @@
   },
   "routes": [
     {
-      "src": "/build/(.*)",
-      "dest": "/build/$1"
+      "src": "/(build|favicon|storage|assets)/(.*)",
+      "dest": "/$1/$2"
     },
     {
-      "src": "/(favicon\\.ico|robots\\.txt)",
+      "src": "/(.*\\.(ico|png|jpg|jpeg|svg|webmanifest|css|js|woff|woff2|ttf|eot))$",
       "dest": "/$1"
     },
     {
