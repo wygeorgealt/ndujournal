@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "fluid": false,
   "outputDirectory": "public",
   "functions": {
     "api/index.php": {
