@@ -43,7 +43,9 @@ class StorageController extends Controller
         foreach (['r2', 'public', 'local'] as $disk) {
             try {
                 if (Storage::disk($disk)->exists($normalized)) {
-                    return Storage::disk($disk)->response($normalized);
+                    return Storage::disk($disk)->response($normalized, null, [
+                        'Cache-Control' => 'public, max-age=86400',
+                    ]);
                 }
             } catch (\Throwable $e) {
                 continue;

@@ -52,11 +52,9 @@ class ArticleResource extends Resource
                     ->schema([
                         TagsInput::make('authors')
                             ->label('Authors')
-                            ->separator(',')
                             ->required(),
                         TagsInput::make('keywords')
-                            ->label('Keywords')
-                            ->separator(','),
+                            ->label('Keywords'),
                     ]),
 
                 Section::make('Article Content')
@@ -121,7 +119,14 @@ class ArticleResource extends Resource
                 TextColumn::make('authors')
                     ->label('Authors')
                     ->formatStateUsing(function ($state) {
-                        $authors = is_array($state) ? $state : json_decode($state, true) ?? [];
+                        if (is_array($state)) {
+                            $authors = $state;
+                        } else {
+                            $decoded = json_decode((string) $state, true);
+                            $authors = is_array($decoded)
+                                ? $decoded
+                                : array_filter(array_map('trim', explode(',', (string) $state)));
+                        }
                         return implode(', ', array_slice($authors, 0, 2)) . (count($authors) > 2 ? '...' : '');
                     })
                     ->limit(40),

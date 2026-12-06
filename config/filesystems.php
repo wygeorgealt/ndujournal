@@ -67,8 +67,10 @@ return [
             'region' => env('R2_DEFAULT_REGION', 'auto'),
             'bucket' => env('R2_BUCKET', 'ndulawjournal'),
             'url' => env('R2_URL'),
-            'endpoint' => env('R2_ENDPOINT'),
-            'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', false),
+            'endpoint' => env('R2_ENDPOINT')
+                ? preg_replace('#/' . preg_quote(env('R2_BUCKET', 'ndulawjournal'), '#') . '/?$#', '', rtrim(env('R2_ENDPOINT'), '/'))
+                : null,
+            'use_path_style_endpoint' => env('R2_USE_PATH_STYLE_ENDPOINT', true),
             'visibility' => 'private',
             'throw' => false,
             'report' => false,
