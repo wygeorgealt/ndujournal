@@ -9,7 +9,11 @@
   },
   "routes": [
     {
-      "src": "/(build|favicon|storage|assets)/(.*)",
+      "src": "/(storage|livewire|filament)/(.*)",
+      "dest": "/api/index.php"
+    },
+    {
+      "src": "/(build|favicon|assets|css|js|fonts)/(.*)",
       "dest": "/$1/$2"
     },
     {
@@ -32,6 +36,12 @@
     "VIEW_COMPILED_PATH": "/tmp",
     "CACHE_STORE": "array",
     "SESSION_DRIVER": "cookie",
-    "LOG_CHANNEL": "stderr"
+    "LOG_CHANNEL": "stderr",
+    "FILESYSTEM_DISK": "r2",
+    "R2_DEFAULT_REGION": "auto",
+    "R2_BUCKET": "ndulawjournal",
+    "R2_ENDPOINT": "https://48b60a1788253dd955ca49b8cec9bbf3.r2.cloudflarestorage.com",
+    "R2_URL": "https://pub-99519ea359514acdb795897c7ecaa4fa.r2.dev",
+    "R2_USE_PATH_STYLE_ENDPOINT": "true"
   }
 }
