@@ -22,8 +22,8 @@
 
 @section('content')
 <!-- Hero Section -->
-<div class="relative bg-blue-950 text-white rounded-3xl overflow-hidden mb-12" style="background-image: url('/back1.webp'); background-size: cover; background-position: center;">
-    <div class="absolute inset-0 bg-gradient-to-r from-blue-950/85 via-blue-900/70 to-blue-900/40"></div>
+<div class="relative bg-blue-950 text-white rounded-3xl overflow-hidden mb-12" style="background-image: url('/back1.jpg'); background-size: cover; background-position: center;">
+    <div class="absolute inset-0 bg-gradient-to-r from-blue-950/50 via-blue-950/25 to-transparent"></div>
     <div class="absolute inset-0 opacity-10">
         <div class="absolute top-10 left-10 w-32 h-32 bg-white rounded-full blur-3xl"></div>
         <div class="absolute bottom-10 right-10 w-40 h-40 bg-white rounded-full blur-3xl"></div>
@@ -31,10 +31,10 @@
     
     <div class="relative grid md:grid-cols-2 gap-8 p-12 lg:p-16">
         <div class="flex flex-col justify-center">
-            <h1 class="text-4xl lg:text-5xl font-bold mb-4 leading-tight">
+            <h1 class="text-4xl lg:text-5xl font-bold mb-4 leading-tight drop-shadow">
                 Advancing Legal Scholarship in the Niger Delta & Beyond
             </h1>
-            <p class="text-lg text-blue-50 mb-8 leading-relaxed">
+            <p class="text-lg text-blue-50 mb-8 leading-relaxed drop-shadow-sm">
                 The official peer-reviewed journal of the Faculty of Law, Niger Delta University. Promoting rigorous academic discourse on contemporary legal issues.
             </p>
             <div class="flex flex-wrap gap-4">
