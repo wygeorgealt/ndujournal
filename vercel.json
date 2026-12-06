@@ -13,7 +13,7 @@
       "dest": "/$1/$2"
     },
     {
-      "src": "/(.*\\.(ico|png|jpg|jpeg|svg|webmanifest|css|js|woff|woff2|ttf|eot))$",
+      "src": "/(.*\\.(ico|png|jpg|jpeg|webp|svg|webmanifest|css|js|woff|woff2|ttf|eot))$",
       "dest": "/$1"
     },
     {
