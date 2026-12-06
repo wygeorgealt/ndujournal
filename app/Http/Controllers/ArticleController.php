@@ -25,18 +25,22 @@ class ArticleController extends Controller
         $query = $request->input('q', '');
         $query = trim($query);
 
-        $articles = Article::whereRaw('is_published IS TRUE');
+        $articles = Article::published();
 
         if ($query) {
-            $articles->where(function($q) use ($query) {
-                // Title match (highest priority - weighted conceptually)
-                $q->where('title', 'ilike', "%{$query}%")
-                    // Authors (JSON field) - search by name
-                    ->orWhereRaw("authors::text ilike ?", ["%{$query}%"])
-                    // Keywords (JSON field) - search by keyword
-                    ->orWhereRaw("keywords::text ilike ?", ["%{$query}%"])
-                    // Abstract text
-                    ->orWhere('abstract', 'ilike', "%{$query}%");
+            $isPostgres = $articles->getConnection()->getDriverName() === 'pgsql';
+            $articles->where(function ($q) use ($query, $isPostgres) {
+                if ($isPostgres) {
+                    $q->where('title', 'ilike', "%{$query}%")
+                        ->orWhereRaw("authors::text ilike ?", ["%{$query}%"])
+                        ->orWhereRaw("keywords::text ilike ?", ["%{$query}%"])
+                        ->orWhere('abstract', 'ilike', "%{$query}%");
+                } else {
+                    $q->where('title', 'like', "%{$query}%")
+                        ->orWhere('authors', 'like', "%{$query}%")
+                        ->orWhere('keywords', 'like', "%{$query}%")
+                        ->orWhere('abstract', 'like', "%{$query}%");
+                }
             });
         }
 

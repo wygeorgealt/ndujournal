@@ -29,7 +29,7 @@ class ArchiveController extends Controller
 
         $totalVolumes = Volume::count();
         $totalIssues = \App\Models\Issue::count();
-        $totalArticles = \App\Models\Article::whereRaw('is_published IS TRUE')->count();
+        $totalArticles = \App\Models\Article::published()->count();
 
         return view('archives', compact('volumes', 'years', 'totalVolumes', 'totalIssues', 'totalArticles'));
     }

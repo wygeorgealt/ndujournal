@@ -29,14 +29,14 @@
                 <a href="/volumes/{{ $volume->id }}" class="text-3xl font-bold hover:text-blue-100 transition inline-block">
                     Volume {{ $volume->volume_number }}
                 </a>
-                <p class="text-blue-100 mt-2">Year: {{ $volume->year }} • {{ $volume->issues->count() }} Issue{{ $volume->issues->count() != 1 ? 's' : '' }} • {{ $volume->articles()->whereRaw('is_published IS TRUE')->count() }} Article{{ $volume->articles()->whereRaw('is_published IS TRUE')->count() != 1 ? 's' : '' }}</p>
+                <p class="text-blue-100 mt-2">Year: {{ $volume->year }} • {{ $volume->issues->count() }} Issue{{ $volume->issues->count() != 1 ? 's' : '' }} • {{ $volume->articles()->published()->count() }} Article{{ $volume->articles()->published()->count() != 1 ? 's' : '' }}</p>
             </div>
 
             <!-- Issues -->
             <div class="divide-y">
                 <div class="p-6">
                     <p class="text-gray-600">
-                        This volume contains {{ $volume->issues->count() }} issue{{ $volume->issues->count() != 1 ? 's' : '' }} with {{ $volume->articles()->whereRaw('is_published IS TRUE')->count() }} published article{{ $volume->articles()->whereRaw('is_published IS TRUE')->count() != 1 ? 's' : '' }}.
+                        This volume contains {{ $volume->issues->count() }} issue{{ $volume->issues->count() != 1 ? 's' : '' }} with {{ $volume->articles()->published()->count() }} published article{{ $volume->articles()->published()->count() != 1 ? 's' : '' }}.
                     </p>
                     <a href="/volumes/{{ $volume->id }}" class="inline-block mt-4 text-blue-900 font-semibold hover:text-blue-700 transition">
                         View Volume Details →

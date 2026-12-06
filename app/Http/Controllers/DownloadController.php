@@ -4,8 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Article;
 use App\Services\DownloadService;
-use Illuminate\Http\Response;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Illuminate\Support\Facades\Storage;
 
 class DownloadController extends Controller
 {
@@ -18,29 +17,32 @@ class DownloadController extends Controller
      */
     public function download(Article $article)
     {
+        if (! $article->is_published) {
+            abort(404);
+        }
+
         // Check download permission
         $permission = $this->downloadService->canDownload($article);
 
-        if (!$permission['allowed']) {
+        if (! $permission['allowed']) {
             return redirect()->back()->with('error', $permission['message']);
         }
 
-        // Record download
-        $this->downloadService->recordDownload($article);
-
-        // Try public disk first, then local
         $path = $article->pdf_path;
-        $disk = \Illuminate\Support\Facades\Storage::disk('public')->exists($path) ? 'public' : 'local';
-
-        if (!\Illuminate\Support\Facades\Storage::disk($disk)->exists($path)) {
+        if (empty($path)) {
             abort(404, 'File not found');
         }
 
-        $fullPath = \Illuminate\Support\Facades\Storage::disk($disk)->path($path);
+        $disk = $this->resolveDisk($path);
+        if (! $disk) {
+            abort(404, 'File not found');
+        }
 
-        return response()->download($fullPath, basename($fullPath), [
+        // Record download only after confirming the file exists
+        $this->downloadService->recordDownload($article);
+
+        return Storage::disk($disk)->download($path, basename($path), [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . basename($fullPath) . '"',
         ]);
     }
 
@@ -49,8 +51,31 @@ class DownloadController extends Controller
      */
     public function checkPermission(Article $article)
     {
+        if (! $article->is_published) {
+            abort(404);
+        }
+
         $permission = $this->downloadService->canDownload($article);
 
         return response()->json($permission);
+    }
+
+    /**
+     * Locate the storage disk containing the given file path.
+     */
+    private function resolveDisk(string $path): ?string
+    {
+        foreach (['r2', 'public', 'local'] as $disk) {
+            try {
+                if (Storage::disk($disk)->exists($path)) {
+                    return $disk;
+                }
+            } catch (\Throwable $e) {
+                // Continue checking fallback disks if a disk (e.g. unconfigured R2) fails
+                continue;
+            }
+        }
+
+        return null;
     }
 }

@@ -84,27 +84,11 @@ class DownloadService
     }
 
     /**
-     * Get client IP address
+     * Get client IP address using Laravel's trusted proxy resolution.
      */
     private function getClientIp(): string
     {
-        $ip = null;
-
-        if (!empty($_SERVER['HTTP_CLIENT_IP'])) {
-            $ip = $_SERVER['HTTP_CLIENT_IP'];
-        } elseif (!empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-            $ip = $_SERVER['HTTP_X_FORWARDED_FOR'];
-        } elseif (!empty($_SERVER['REMOTE_ADDR'])) {
-            $ip = $_SERVER['REMOTE_ADDR'];
-        }
-
-        // Handle multiple IPs (take the first one)
-        if (strpos($ip, ',') !== false) {
-            $ips = array_map('trim', explode(',', $ip));
-            $ip = $ips[0];
-        }
-
-        return $ip ?? '0.0.0.0';
+        return request()->ip() ?? '0.0.0.0';
     }
 
     /**

@@ -10,20 +10,18 @@ class HomeController extends Controller
 {
     public function index()
     {
-        $currentIssue = Issue::whereRaw('is_current IS TRUE')
-            ->with(['volume.preliminary', 'articles' => function($query) {
-                $query->whereRaw('is_published IS TRUE');
-            }])
+        $currentIssue = Issue::current()
+            ->with(['volume.preliminary', 'publishedArticles'])
             ->first();
 
-        $recentArticles = Article::whereRaw('is_published IS TRUE')
+        $recentArticles = Article::published()
             ->with(['issue.volume'])
             ->orderBy('created_at', 'desc')
             ->take(3)
             ->get();
 
         $stats = [
-            'total_articles' => Article::whereRaw('is_published IS TRUE')->count(),
+            'total_articles' => Article::published()->count(),
             'total_volumes' => Volume::count(),
             'total_downloads' => Article::sum('download_count'),
         ];

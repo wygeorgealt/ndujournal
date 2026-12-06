@@ -42,6 +42,10 @@ class ArticleResource extends Resource
                         TextInput::make('institution')
                             ->required()
                             ->maxLength(255),
+                        TextInput::make('author_email')
+                            ->label('Author Email')
+                            ->email()
+                            ->maxLength(255),
                     ]),
 
                 Section::make('Authors & Keywords')
@@ -68,19 +72,36 @@ class ArticleResource extends Resource
                             ->relationship('issue', 'issue_number')
                             ->getOptionLabelFromRecordUsing(fn($record) => "Vol {$record->volume->volume_number} - Issue {$record->issue_number} ({$record->publication_date->format('M Y')})")
                             ->required(),
+                        Grid::make(2)
+                            ->schema([
+                                TextInput::make('page_start')
+                                    ->label('Start Page')
+                                    ->numeric(),
+                                TextInput::make('page_end')
+                                    ->label('End Page')
+                                    ->numeric(),
+                            ]),
                         Toggle::make('is_published')
                             ->label('Published')
                             ->default(false),
                     ]),
 
-                Section::make('PDF File')
+                Section::make('PDF & Preview Files')
                     ->schema([
                         FileUpload::make('pdf_path')
-                            ->disk('public')
+                            ->disk('r2')
+                            ->visibility('private')
                             ->directory('articles')
                             ->acceptedFileTypes(['application/pdf'])
                             ->maxSize(20480) // 20MB
-                            ->label('PDF File (Max 20MB)'),
+                            ->label('Full Article PDF (Max 20MB)'),
+                        FileUpload::make('preview_path')
+                            ->disk('r2')
+                            ->visibility('private')
+                            ->directory('previews')
+                            ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'application/pdf'])
+                            ->maxSize(5120) // 5MB
+                            ->label('Page-1 Preview (Image or 1-page PDF, Max 5MB)'),
                     ]),
 
             ]);
@@ -116,7 +137,7 @@ class ArticleResource extends Resource
                     ->relationship('issue', 'issue_number')
                     ->label('Issue'),
                 Filter::make('is_published')
-                    ->query(fn($query) => $query->whereRaw('is_published IS TRUE'))
+                    ->query(fn($query) => $query->published())
                     ->label('Published Only'),
             ])
             ->actions([

@@ -21,9 +21,14 @@ Route::get('/volumes/{volume}', [VolumeController::class, 'show'])->name('volume
 Route::get('/search', [ArticleController::class, 'search'])->name('search');
 Route::get('/page/{page:slug}', [PageController::class, 'show'])->name('pages.show');
 
-// Storage serving routes for private files
-Route::get('/storage/articles/{path}', [StorageController::class, 'serve'])->where('path', '.+')->name('storage.articles');
-Route::get('/storage/preliminaries/{path}', [StorageController::class, 'image'])->where('path', '.+')->name('storage.preliminaries');
+// Storage serving routes for scoped non-article files (preliminaries & page-1 previews)
+Route::get('/storage/preliminaries/{path}', [StorageController::class, 'preliminary'])
+    ->where('path', '.+')
+    ->name('storage.preliminaries');
+
+Route::get('/storage/previews/{path}', [StorageController::class, 'preview'])
+    ->where('path', '.+')
+    ->name('storage.previews');
 
 // Download routes
 Route::post('/articles/{article}/download', [DownloadController::class, 'download'])
@@ -57,6 +62,8 @@ Route::post('/logout', [\App\Http\Controllers\Auth\LogoutController::class, 'des
 // Auth routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'show'])->name('profile');
+    Route::get('/profile/edit', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::get('/home', function () {
         return redirect('/admin');
     })->name('home.redirect');

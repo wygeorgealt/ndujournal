@@ -23,10 +23,23 @@
                 <div class="p-6">
                     <h3 class="font-bold text-gray-900 mb-4">Volume {{ $volume->volume_number }}, {{ $volume->year }}</h3>
                     <div class="space-y-4">
-                        @if($volume->preliminary->issn && isset($volume->preliminary->issn['value']))
+                        @php($issn = $volume->preliminary->issn ?? [])
+                        @if(!empty($issn['number'] ?? $issn['value'] ?? null))
                             <div>
                                 <p class="text-xs text-gray-600 uppercase font-semibold">ISSN</p>
-                                <p class="text-sm font-mono text-gray-900">{{ $volume->preliminary->issn['value'] }}</p>
+                                <p class="text-sm font-mono text-gray-900">{{ $issn['number'] ?? $issn['value'] }}</p>
+                            </div>
+                        @endif
+                        @if(!empty($issn['print']))
+                            <div>
+                                <p class="text-xs text-gray-600 uppercase font-semibold">Print ISSN</p>
+                                <p class="text-sm font-mono text-gray-900">{{ $issn['print'] }}</p>
+                            </div>
+                        @endif
+                        @if(!empty($issn['online']))
+                            <div>
+                                <p class="text-xs text-gray-600 uppercase font-semibold">Online ISSN</p>
+                                <p class="text-sm font-mono text-gray-900">{{ $issn['online'] }}</p>
                             </div>
                         @endif
                     </div>
@@ -108,22 +121,79 @@
 </div>
 
 <!-- Editorial Board (if available) -->
-@if($volume->preliminary && $volume->preliminary->editorial_board && isset($volume->preliminary->editorial_board['members']))
+@php($editorialBoard = $volume->preliminary->editorial_board ?? [])
+@if($volume->preliminary && (!empty($editorialBoard['content']) || !empty($editorialBoard['file']) || !empty($editorialBoard['members'])))
     <div class="bg-white rounded-lg shadow-md p-8 mb-8">
-        <h2 class="text-2xl font-bold text-gray-900 mb-6">Editorial Board</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            @foreach($volume->preliminary->editorial_board['members'] as $member)
-                <div class="border-l-4 border-blue-900 pl-4">
-                    <p class="font-semibold text-gray-900">{{ $member['name'] ?? $member }}</p>
-                    @if(isset($member['title']))
-                        <p class="text-sm text-gray-600">{{ $member['title'] }}</p>
-                    @endif
-                    @if(isset($member['institution']))
-                        <p class="text-sm text-gray-600">{{ $member['institution'] }}</p>
-                    @endif
-                </div>
-            @endforeach
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <h2 class="text-2xl font-bold text-gray-900">Editorial Board</h2>
+            @if(!empty($editorialBoard['file']))
+                <a href="{{ route('storage.preliminaries', ['path' => $editorialBoard['file']]) }}" target="_blank" class="px-4 py-2 bg-blue-900 text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition">
+                    View Editorial Board PDF
+                </a>
+            @endif
         </div>
+
+        @if(!empty($editorialBoard['content']))
+            <div class="prose prose-sm max-w-none text-gray-700">
+                {!! $editorialBoard['content'] !!}
+            </div>
+        @endif
+
+        @if(!empty($editorialBoard['members']))
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+                @foreach($editorialBoard['members'] as $member)
+                    <div class="border-l-4 border-blue-900 pl-4">
+                        <p class="font-semibold text-gray-900">{{ $member['name'] ?? $member }}</p>
+                        @if(isset($member['title']))
+                            <p class="text-sm text-gray-600">{{ $member['title'] }}</p>
+                        @endif
+                        @if(isset($member['institution']))
+                            <p class="text-sm text-gray-600">{{ $member['institution'] }}</p>
+                        @endif
+                    </div>
+                @endforeach
+            </div>
+        @endif
+    </div>
+@endif
+
+<!-- Editorial (if available) -->
+@php($editorial = $volume->preliminary->editorial ?? [])
+@if($volume->preliminary && (!empty($editorial['content']) || !empty($editorial['file'])))
+    <div class="bg-white rounded-lg shadow-md p-8 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <h2 class="text-2xl font-bold text-gray-900">Editorial</h2>
+            @if(!empty($editorial['file']))
+                <a href="{{ route('storage.preliminaries', ['path' => $editorial['file']]) }}" target="_blank" class="px-4 py-2 bg-blue-900 text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition">
+                    View Editorial PDF
+                </a>
+            @endif
+        </div>
+        @if(!empty($editorial['content']))
+            <div class="prose prose-sm max-w-none text-gray-700">
+                {!! $editorial['content'] !!}
+            </div>
+        @endif
+    </div>
+@endif
+
+<!-- Info Page (if available) -->
+@php($infoPage = $volume->preliminary->info_page ?? [])
+@if($volume->preliminary && (!empty($infoPage['content']) || !empty($infoPage['file'])))
+    <div class="bg-white rounded-lg shadow-md p-8 mb-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <h2 class="text-2xl font-bold text-gray-900">Publication Information</h2>
+            @if(!empty($infoPage['file']))
+                <a href="{{ route('storage.preliminaries', ['path' => $infoPage['file']]) }}" target="_blank" class="px-4 py-2 bg-blue-900 text-white text-sm font-semibold rounded-lg hover:bg-blue-800 transition">
+                    View Info Page PDF
+                </a>
+            @endif
+        </div>
+        @if(!empty($infoPage['content']))
+            <div class="prose prose-sm max-w-none text-gray-700">
+                {!! $infoPage['content'] !!}
+            </div>
+        @endif
     </div>
 @endif
 @endsection

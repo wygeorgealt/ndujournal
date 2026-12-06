@@ -18,6 +18,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Hash;
 
 class UserResource extends Resource
 {
@@ -37,6 +38,13 @@ class UserResource extends Resource
                             ->required()
                             ->unique(ignoreRecord: true),
                         TextInput::make('institution')
+                            ->maxLength(255),
+                        TextInput::make('password')
+                            ->password()
+                            ->revealable()
+                            ->dehydrateStateUsing(fn ($state) => filled($state) ? Hash::make($state) : null)
+                            ->dehydrated(fn ($state) => filled($state))
+                            ->required(fn (string $operation): bool => $operation === 'create')
                             ->maxLength(255),
                         // [Optimized Timezone Select]
                         // Uncomment if you have a 'timezone' column in your users table

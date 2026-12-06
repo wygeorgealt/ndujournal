@@ -21,6 +21,27 @@ class Issue extends Model
         'is_current' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::saving(function (Issue $issue) {
+            if ($issue->is_current) {
+                static::where('id', '!=', $issue->id ?? 0)->update(['is_current' => false]);
+            }
+        });
+    }
+
+    /**
+     * Scope a query to only include the current issue (PostgreSQL & SQLite compatible).
+     */
+    public function scopeCurrent($query)
+    {
+        if ($query->getConnection()->getDriverName() === 'pgsql') {
+            return $query->whereRaw('is_current IS TRUE');
+        }
+
+        return $query->where('is_current', true);
+    }
+
     public function volume()
     {
         return $this->belongsTo(Volume::class);
@@ -33,6 +54,6 @@ class Issue extends Model
 
     public function publishedArticles()
     {
-        return $this->hasMany(Article::class)->whereRaw('is_published IS TRUE');
+        return $this->hasMany(Article::class)->published();
     }
 }

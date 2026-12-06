@@ -15,7 +15,7 @@ class IssueController extends Controller
 
     public function current()
     {
-        $issue = Issue::whereRaw('is_current IS TRUE')
+        $issue = Issue::current()
             ->with(['volume', 'publishedArticles'])
             ->first();
 

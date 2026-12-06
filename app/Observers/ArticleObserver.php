@@ -73,17 +73,19 @@ class ArticleObserver
 
     protected function recalculatePagesAndToc(Volume $volume): void
     {
-        // 1. Get all published articles for this volume, ordered by Issue then ID (or created_at)
-        // We need to order them logically.
+        // Get all published articles for this volume, ordered by Issue, real page_start (nulls last), then ID.
+        // Preserves each article's actual page_start and page_end instead of overwriting them.
         $articles = Article::query()
             ->whereHas('issue', function ($query) use ($volume) {
                 $query->where('volume_id', $volume->id);
             })
-            ->whereRaw('is_published IS TRUE')
+            ->published()
             ->join('issues', 'articles.issue_id', '=', 'issues.id')
-            ->orderBy('issues.issue_number') // Assuming issue_number is numeric/sortable
+            ->orderBy('issues.issue_number')
+            ->orderByRaw('CASE WHEN articles.page_start IS NULL THEN 1 ELSE 0 END')
+            ->orderBy('articles.page_start')
             ->orderBy('articles.id')
-            ->select('articles.*') // Make sure to select article columns
+            ->select('articles.*')
             ->get();
 
         if ($articles->isEmpty()) {
@@ -91,40 +93,16 @@ class ArticleObserver
             return;
         }
 
-        // 2. Calculate Pages
-        $totalTargetPages = 150;
-        $count = $articles->count();
-        $pagesPerArticle = floor($totalTargetPages / $count);
-        $remainder = $totalTargetPages % $count;
-
-        $currentPage = 1;
         $tocItems = [];
 
-        foreach ($articles as $index => $item) {
-            // Distribute remainder one by one
-            $length = $pagesPerArticle + ($index < $remainder ? 1 : 0);
-            
-            $start = $currentPage;
-            $end = $start + $length - 1; // e.g. start 1, len 20 -> end 20. Next start 21.
-
-            // 3. Update Article if changed
-            if ($item->page_start !== $start || $item->page_end !== $end) {
-                // Use quiet save to avoid infinite loop
-                $item->page_start = $start;
-                $item->page_end = $end;
-                $item->saveQuietly();
-            }
-
-            // 4. Build TOC Data
+        foreach ($articles as $item) {
             $tocItems[] = [
                 'title' => $item->title,
                 'authors' => is_array($item->authors) ? implode(', ', $item->authors) : $item->authors,
-                'page_start' => $start,
-                'page_end' => $end,
+                'page_start' => $item->page_start,
+                'page_end' => $item->page_end,
                 'article_id' => $item->id,
             ];
-
-            $currentPage = $end + 1;
         }
 
         $this->updatePreliminaryToc($volume, $tocItems);

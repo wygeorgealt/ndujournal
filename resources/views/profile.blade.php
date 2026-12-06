@@ -25,7 +25,7 @@
                 </button>
             </form>
 
-            <a href="/profile/edit" class="block w-full mt-2 px-4 py-2 bg-blue-900 text-white rounded hover:bg-blue-800 transition font-semibold text-center">
+            <a href="{{ route('profile.edit') }}" class="block w-full mt-2 px-4 py-2 bg-blue-900 text-white rounded hover:bg-blue-800 transition font-semibold text-center">
                 Edit Profile
             </a>
         </div>
@@ -65,13 +65,21 @@
                             @foreach($downloads as $download)
                                 <tr class="border-b border-gray-200 hover:bg-gray-50">
                                     <td class="py-3 px-4">
-                                        <a href="/articles/{{ $download->article->id }}" class="text-blue-900 hover:text-blue-700 font-semibold">
-                                            {{ $download->article->title }}
-                                        </a>
+                                        @if($download->article)
+                                            <a href="/articles/{{ $download->article->id }}" class="text-blue-900 hover:text-blue-700 font-semibold">
+                                                {{ $download->article->title }}
+                                            </a>
+                                        @else
+                                            <span class="text-gray-500 italic">Article no longer available</span>
+                                        @endif
                                     </td>
                                     <td class="py-3 px-4 text-sm text-gray-600">
-                                        Vol {{ $download->article->issue->volume->volume_number }}, 
-                                        Issue {{ $download->article->issue->issue_number }}
+                                        @if($download->article && $download->article->issue)
+                                            Vol {{ $download->article->issue->volume->volume_number }},
+                                            Issue {{ $download->article->issue->issue_number }}
+                                        @else
+                                            —
+                                        @endif
                                     </td>
                                     <td class="py-3 px-4 text-sm text-gray-600">
                                         {{ $download->downloaded_at->format('M d, Y H:i') }}

@@ -12,7 +12,7 @@ class VolumeController extends Controller
             $query->with(['publishedArticles']);
         }]);
 
-        $totalArticles = $volume->articles()->whereRaw('is_published IS TRUE')->count();
+        $totalArticles = $volume->articles()->published()->count();
         $totalIssues = $volume->issues->count();
 
         return view('volumes.show', compact('volume', 'totalArticles', 'totalIssues'));

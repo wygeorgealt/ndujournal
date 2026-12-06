@@ -6,42 +6,50 @@ use Illuminate\Support\Facades\Storage;
 
 class StorageController extends Controller
 {
-    public function serve($path)
+    /**
+     * Serve preliminary assets (cover pages, editorial board, info pages, TOC files).
+     */
+    public function preliminary(string $path)
     {
-        // Prevent directory traversal attacks
-        if (str_contains($path, '..')) {
-            abort(403);
-        }
-
-        // Try public disk first (newer uploads), then fall back to local/private (older uploads)
-        $disk = Storage::disk('public')->exists($path) ? 'public' : 'local';
-        
-        if (!Storage::disk($disk)->exists($path)) {
-            abort(404);
-        }
-
-        // Serve PDF inline for iframe embedding
-        return response()->file(
-            Storage::disk($disk)->path($path),
-            ['Content-Type' => 'application/pdf']
-        );
+        return $this->serveScopedFile($path, 'preliminaries');
     }
 
-    public function image($path)
+    /**
+     * Serve safe first-page article previews (images or single-page preview PDFs).
+     */
+    public function preview(string $path)
     {
-        // Prevent directory traversal attacks
-        if (str_contains($path, '..')) {
+        return $this->serveScopedFile($path, 'previews');
+    }
+
+    /**
+     * Resolve and stream a file strictly constrained to an allowed storage prefix.
+     */
+    private function serveScopedFile(string $path, string $prefix)
+    {
+        if (str_contains($path, '..') || str_contains($path, "\0")) {
             abort(403);
         }
 
-        // Try public disk first (newer uploads), then fall back to local/private (older uploads)
-        $disk = Storage::disk('public')->exists($path) ? 'public' : 'local';
-        
-        if (!Storage::disk($disk)->exists($path)) {
+        $normalized = ltrim(str_replace('\\', '/', $path), '/');
+        if ($normalized === '') {
             abort(404);
         }
 
-        return response()->file(Storage::disk($disk)->path($path));
+        if (! str_starts_with($normalized, $prefix . '/')) {
+            $normalized = $prefix . '/' . $normalized;
+        }
+
+        foreach (['r2', 'public', 'local'] as $disk) {
+            try {
+                if (Storage::disk($disk)->exists($normalized)) {
+                    return Storage::disk($disk)->response($normalized);
+                }
+            } catch (\Throwable $e) {
+                continue;
+            }
+        }
+
+        abort(404);
     }
 }
-

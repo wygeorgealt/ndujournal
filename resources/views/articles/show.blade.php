@@ -56,35 +56,43 @@
             @endif
         </div>
 
-        <!-- Volume Preliminaries & PDF Preview -->
-        @if($article->issue->volume->preliminary)
+        <!-- Volume Preliminaries & Page-1 Preview -->
+        @php
+            $hasCover = $article->issue->volume->preliminary
+                && $article->issue->volume->preliminary->cover_page
+                && isset($article->issue->volume->preliminary->cover_page['file']);
+            $hasPreview = ! empty($article->preview_path);
+            $isPdfPreview = $hasPreview && \Illuminate\Support\Str::endsWith(strtolower($article->preview_path), '.pdf');
+        @endphp
+
+        @if($hasCover || $hasPreview)
             <div class="bg-white rounded-lg shadow-md mb-6 overflow-hidden">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-0">
+                <div class="grid grid-cols-1 {{ ($hasCover && $hasPreview) ? 'md:grid-cols-2' : '' }} gap-0">
                     <!-- Cover Page -->
-                    @if($article->issue->volume->preliminary->cover_page && isset($article->issue->volume->preliminary->cover_page['file']))
+                    @if($hasCover)
                         <div class="flex flex-col bg-gray-100" style="height: 500px;">
-                            <img src="{{ route('storage.preliminaries', ['path' => $article->issue->volume->preliminary->cover_page['file']]) }}" 
-                                 alt="Volume {{ $article->issue->volume->volume_number }} Cover" 
+                            <img src="{{ route('storage.preliminaries', ['path' => $article->issue->volume->preliminary->cover_page['file']]) }}"
+                                 alt="Volume {{ $article->issue->volume->volume_number }} Cover"
                                  class="w-full h-full object-contain">
                         </div>
                     @endif
 
-                    <!-- PDF First Page (rendered with PDF.js) -->
-                    @if($article->pdf_path)
-                        <div class="flex flex-col bg-gray-50" style="height: 600px;">
-                            <div id="pdf-container-{{ $article->id }}" class="w-full h-full flex items-center justify-center overflow-hidden">
-                                <canvas id="pdf-canvas-{{ $article->id }}" class="w-full h-auto"></canvas>
+                    <!-- Safe First-Page Preview (Image or 1-page PDF) -->
+                    @if($hasPreview)
+                        @if($isPdfPreview)
+                            <div class="flex flex-col bg-gray-50" style="height: 600px;">
+                                <div id="pdf-container-{{ $article->id }}" class="w-full h-full flex items-center justify-center overflow-hidden">
+                                    <canvas id="pdf-canvas-{{ $article->id }}" class="w-full h-auto"></canvas>
+                                </div>
                             </div>
-                        </div>
+                        @else
+                            <div class="flex flex-col bg-gray-50" style="height: 500px;">
+                                <img src="{{ route('storage.previews', ['path' => $article->preview_path]) }}"
+                                     alt="First page preview of {{ $article->title }}"
+                                     class="w-full h-full object-contain">
+                            </div>
+                        @endif
                     @endif
-                </div>
-            </div>
-        @elseif($article->pdf_path)
-            <div class="bg-white rounded-lg shadow-md mb-6 overflow-hidden">
-                <div class="flex flex-col bg-gray-50" style="height: 600px;">
-                    <div id="pdf-container-{{ $article->id }}" class="w-full h-full flex items-center justify-center overflow-hidden">
-                        <canvas id="pdf-canvas-{{ $article->id }}" class="w-full h-auto"></canvas>
-                    </div>
                 </div>
             </div>
         @endif
@@ -201,7 +209,8 @@
     </div>
 </div>
 
-<!-- PDF.js: render first page into canvas to avoid browser PDF toolbars and scrolling -->
+@if(! empty($article->preview_path) && \Illuminate\Support\Str::endsWith(strtolower($article->preview_path), '.pdf'))
+<!-- PDF.js: render single-page preview PDF into canvas -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
 <script>
     document.addEventListener('DOMContentLoaded', function () {
@@ -215,7 +224,7 @@
         const container = document.getElementById(containerId);
         if (!canvas || !container) return;
 
-        const url = {!! json_encode(route('storage.articles', ['path' => $article->pdf_path])) !!};
+        const url = {!! json_encode(route('storage.previews', ['path' => $article->preview_path])) !!};
 
         let pdfDoc = null;
         let currentRenderTask = null;
@@ -245,7 +254,6 @@
                 const renderViewport = page.getViewport({ scale: finalScale });
 
                 const ctx = canvas.getContext('2d');
-                // Disable image smoothing to keep text/shapes crisp when scaling
                 try {
                     ctx.imageSmoothingEnabled = false;
                     if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
@@ -256,14 +264,12 @@
                     currentRenderTask = null;
                 }
 
-                // Set canvas physical size to renderViewport, CSS size to display at CSS scale
                 canvas.width = Math.round(renderViewport.width);
                 canvas.height = Math.round(renderViewport.height);
                 canvas.style.width = '100%';
                 canvas.style.height = '100%';
 
                 clearCanvas(ctx);
-                // Use identity transform because viewport already accounts for finalScale
                 ctx.setTransform(1, 0, 0, 1, 0, 0);
 
                 const renderContext = {
@@ -288,5 +294,6 @@
         });
     });
 </script>
+@endif
 
 @endsection

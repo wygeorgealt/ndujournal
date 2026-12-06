@@ -12,7 +12,7 @@ class DashboardOverview extends BaseWidget
 {
     protected function getStats(): array
     {
-        $currentIssue = Issue::whereRaw('is_current IS TRUE')->first();
+        $currentIssue = Issue::current()->first();
 
         // Safe download count with fallback
         $downloadsToday = 0;
@@ -23,7 +23,7 @@ class DashboardOverview extends BaseWidget
         }
 
         return [
-            Stat::make('Total Articles', Article::count())
+            Stat::make('Total Articles', Article::published()->count())
                 ->description('Published articles')
                 ->descriptionIcon('heroicon-m-document-text')
                 ->color('success'),

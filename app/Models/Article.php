@@ -20,6 +20,7 @@ class Article extends Model
         'page_start',
         'page_end',
         'pdf_path',
+        'preview_path',
         'download_count',
         'published_at',
         'is_published',
@@ -46,6 +47,9 @@ class Article extends Model
             if (isset($article->is_published)) {
                 $article->is_published = (bool) $article->is_published;
             }
+            if ($article->is_published && empty($article->published_at)) {
+                $article->published_at = now();
+            }
         });
 
         static::updating(function ($article) {
@@ -53,7 +57,22 @@ class Article extends Model
             if (isset($article->is_published)) {
                 $article->is_published = (bool) $article->is_published;
             }
+            if ($article->is_published && empty($article->published_at)) {
+                $article->published_at = now();
+            }
         });
+    }
+
+    /**
+     * Scope a query to only include published articles (PostgreSQL & SQLite compatible).
+     */
+    public function scopePublished($query)
+    {
+        if ($query->getConnection()->getDriverName() === 'pgsql') {
+            return $query->whereRaw('articles.is_published IS TRUE');
+        }
+
+        return $query->where('articles.is_published', true);
     }
 
     public function issue()
@@ -63,7 +82,7 @@ class Article extends Model
 
     public function volume()
     {
-        return $this->belongsToThrough(Volume::class, Issue::class);
+        return $this->hasOneThrough(Volume::class, Issue::class, 'id', 'id', 'issue_id', 'volume_id');
     }
 
     public function downloads()
@@ -75,7 +94,7 @@ class Article extends Model
     {
         return Article::where('issue_id', $this->issue_id)
             ->where('id', '!=', $this->id)
-            ->whereRaw('is_published IS TRUE')
+            ->published()
             ->limit($limit)
             ->get();
     }

@@ -22,7 +22,7 @@
 
 @section('content')
 <!-- Hero Section -->
-<div class="relative text-white rounded-3xl overflow-hidden mb-12" style="background-image: url('/back1.jpg'); background-size: cover; background-position: center;">
+<div class="relative bg-gradient-to-r from-blue-900 to-blue-800 text-white rounded-3xl overflow-hidden mb-12" style="background-image: url('/back1.jpg'); background-size: cover; background-position: center;">
     <div class="absolute inset-0 opacity-10">
         <div class="absolute top-10 left-10 w-32 h-32 bg-white rounded-full blur-3xl"></div>
         <div class="absolute bottom-10 right-10 w-40 h-40 bg-white rounded-full blur-3xl"></div>

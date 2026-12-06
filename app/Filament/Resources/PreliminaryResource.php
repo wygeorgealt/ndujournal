@@ -43,7 +43,8 @@ class PreliminaryResource extends Resource
                 Section::make('Cover Page')
                     ->schema([
                         FileUpload::make('cover_page.file')
-                            ->disk('public')
+                            ->disk('r2')
+                            ->visibility('private')
                             ->label('Cover Page File')
                             ->directory('preliminaries/covers')
                             ->acceptedFileTypes(['application/pdf', 'image/jpeg', 'image/png'])
@@ -73,7 +74,8 @@ class PreliminaryResource extends Resource
                             ->label('Editorial Board Members')
                             ->columnSpanFull(),
                         FileUpload::make('editorial_board.file')
-                            ->disk('public')
+                            ->disk('r2')
+                            ->visibility('private')
                             ->label('Editorial Board File')
                             ->directory('preliminaries/editorial-board')
                             ->acceptedFileTypes(['application/pdf'])
@@ -86,7 +88,8 @@ class PreliminaryResource extends Resource
                             ->label('Editorial Content')
                             ->columnSpanFull(),
                         FileUpload::make('editorial.file')
-                            ->disk('public')
+                            ->disk('r2')
+                            ->visibility('private')
                             ->label('Editorial PDF')
                             ->directory('preliminaries/editorial')
                             ->acceptedFileTypes(['application/pdf'])
@@ -114,7 +117,7 @@ class PreliminaryResource extends Resource
                                 Select::make('article_id')
                                     ->label('Link to Article')
                                     ->options(function() {
-                                        return Article::whereRaw('is_published IS TRUE')
+                                        return Article::published()
                                             ->pluck('title', 'id')
                                             ->toArray();
                                     })
@@ -124,7 +127,8 @@ class PreliminaryResource extends Resource
                             ->collapsible()
                             ->columnSpanFull(),
                         FileUpload::make('table_of_contents.file')
-                            ->disk('public')
+                            ->disk('r2')
+                            ->visibility('private')
                             ->label('Table of Contents PDF')
                             ->directory('preliminaries/toc')
                             ->acceptedFileTypes(['application/pdf'])
@@ -137,7 +141,8 @@ class PreliminaryResource extends Resource
                             ->label('Info Page Content')
                             ->columnSpanFull(),
                         FileUpload::make('info_page.file')
-                            ->disk('public')
+                            ->disk('r2')
+                            ->visibility('private')
                             ->label('Info Page PDF')
                             ->directory('preliminaries/info')
                             ->acceptedFileTypes(['application/pdf'])

@@ -75,7 +75,7 @@ class IssueResource extends Resource
             ])
             ->filters([
                 Filter::make('is_current')
-                    ->query(fn($query) => $query->whereRaw('is_current IS TRUE')),
+                    ->query(fn($query) => $query->current()),
             ])
             ->actions([
                 Action::make('edit')
