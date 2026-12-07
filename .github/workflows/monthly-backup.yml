@@ -1,0 +1,80 @@
+name: Monthly Database & R2 Backup
+
+on:
+  schedule:
+    # Runs at 02:00 UTC on the 1st of every month
+    - cron: '0 2 1 * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client
+
+      - name: Dump Aiven PostgreSQL database
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+        run: |
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Missing DB_URL secret in GitHub Actions repository secrets."
+            exit 1
+          fi
+          STAMP=$(date -u +"%Y-%m")
+          FULL_STAMP=$(date -u +"%Y-%m-%d_%H%M%S")
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          echo "FULL_STAMP=$FULL_STAMP" >> "$GITHUB_ENV"
+          mkdir -p backup_out
+          pg_dump "$DB_URL" \
+            --no-owner \
+            --no-acl \
+            --clean \
+            --if-exists \
+            | gzip -9 > "backup_out/ndujournal-db-${FULL_STAMP}.sql.gz"
+          ls -lh backup_out/
+
+      - name: Snapshot R2 object inventory & upload backup to Cloudflare R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          R2_ENDPOINT: ${{ secrets.R2_ENDPOINT }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+        run: |
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$R2_ENDPOINT" ]; then
+            echo "::error::Missing R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, or R2_ENDPOINT secret."
+            exit 1
+          fi
+          BUCKET="${R2_BUCKET:-ndulawjournal}"
+          ENDPOINT="${R2_ENDPOINT%/}"
+          ENDPOINT="${ENDPOINT%/$BUCKET}"
+
+          aws s3api list-objects-v2 \
+            --bucket "$BUCKET" \
+            --endpoint-url "$ENDPOINT" \
+            --output json > "backup_out/r2-inventory-${FULL_STAMP}.json"
+
+          aws s3 cp "backup_out/ndujournal-db-${FULL_STAMP}.sql.gz" \
+            "s3://${BUCKET}/backups/${STAMP}/ndujournal-db-${FULL_STAMP}.sql.gz" \
+            --endpoint-url "$ENDPOINT"
+
+          aws s3 cp "backup_out/r2-inventory-${FULL_STAMP}.json" \
+            "s3://${BUCKET}/backups/${STAMP}/r2-inventory-${FULL_STAMP}.json" \
+            --endpoint-url "$ENDPOINT"
+
+          # Keep a rolling pointer to the most recent backup
+          aws s3 cp "backup_out/ndujournal-db-${FULL_STAMP}.sql.gz" \
+            "s3://${BUCKET}/backups/latest/ndujournal-db-latest.sql.gz" \
+            --endpoint-url "$ENDPOINT"
+
+          echo "Backup uploaded to s3://${BUCKET}/backups/${STAMP}/"
+
+      - name: Upload 90-day GitHub Actions artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ndujournal-backup-${{ env.FULL_STAMP }}
+          path: backup_out/
+          retention-days: 90
