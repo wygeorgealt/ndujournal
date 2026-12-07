@@ -54,7 +54,7 @@
         @if($volume->preliminary && $volume->preliminary->table_of_contents && isset($volume->preliminary->table_of_contents['items']))
             <div class="bg-white rounded-lg shadow-md p-8 mb-8">
                 <h2 class="text-2xl font-bold text-gray-900 mb-6">Table of Contents</h2>
-                <div class="space-y-4">
+                <div data-reveal-group class="space-y-4">
                     @foreach($volume->preliminary->table_of_contents['items'] as $item)
                         <div class="border-b border-gray-200 pb-4 last:border-b-0">
                             @if(isset($item['article_id']) && $item['article_id'])

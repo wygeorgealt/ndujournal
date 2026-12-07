@@ -145,7 +145,7 @@
             <p class="font-mono text-sm text-gray-700 p-4 bg-white rounded border border-gray-200 overflow-x-auto">
                 {!! $citationHtml !!}.
             </p>
-            <button onclick="navigator.clipboard.writeText('{{ addslashes($citationPlain) }}.')" class="mt-4 px-4 py-2 bg-blue-900 text-white text-sm font-semibold rounded hover:bg-blue-800 transition">
+            <button type="button" data-copy="{{ $citationPlain }}." class="mt-4 px-4 py-2 bg-blue-900 text-white text-sm font-semibold rounded hover:bg-blue-800 transition">
                 Copy Citation
             </button>
         </div>

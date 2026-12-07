@@ -39,7 +39,7 @@
             <h2 class="text-2xl font-bold text-gray-900 mb-6">Articles</h2>
 
             @if($issue->publishedArticles->count() > 0)
-                <div class="space-y-6">
+                <div data-reveal-group class="space-y-6">
                     @foreach($issue->publishedArticles as $article)
                         <div class="pb-6 border-b last:border-b-0">
                             <a href="{{ route('articles.show', $article) }}" class="hover:text-blue-900 transition">

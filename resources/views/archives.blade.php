@@ -21,9 +21,9 @@
 </div>
 
 <!-- Volumes -->
-<div class="space-y-8">
+<div data-reveal-group class="space-y-8">
     @forelse($volumes as $volume)
-        <div class="bg-white rounded-lg shadow-md overflow-hidden">
+        <div class="lift bg-white rounded-lg shadow-md overflow-hidden">
             <!-- Volume Header -->
             <div class="bg-gradient-to-r from-blue-900 to-blue-800 text-white p-6">
                 <a href="/volumes/{{ $volume->id }}" class="text-3xl font-bold hover:text-blue-100 transition inline-block">

@@ -22,7 +22,7 @@
 
 @section('content')
 <!-- Hero Section -->
-<div class="relative bg-blue-950 text-white rounded-3xl overflow-hidden mb-12" style="background-image: url('/back1.jpg'); background-size: cover; background-position: center;">
+<div data-hero-bg class="relative bg-blue-950 text-white rounded-3xl overflow-hidden mb-12" style="background-image: url('/back1.jpg'); background-size: cover; background-position: center;">
     <div class="absolute inset-0 bg-gradient-to-r from-blue-950/50 via-blue-950/25 to-transparent"></div>
     <div class="absolute inset-0 opacity-10">
         <div class="absolute top-10 left-10 w-32 h-32 bg-white rounded-full blur-3xl"></div>
@@ -31,13 +31,13 @@
     
     <div class="relative grid md:grid-cols-2 gap-8 p-12 lg:p-16">
         <div class="flex flex-col justify-center">
-            <h1 class="text-4xl lg:text-5xl font-bold mb-4 leading-tight drop-shadow">
+            <h1 class="hero-in text-4xl lg:text-5xl font-bold mb-4 leading-tight drop-shadow" style="--hero-delay: 80ms">
                 Advancing Legal Scholarship in the Niger Delta & Beyond
             </h1>
-            <p class="text-lg text-blue-50 mb-8 leading-relaxed drop-shadow-sm">
+            <p class="hero-in text-lg text-blue-50 mb-8 leading-relaxed drop-shadow-sm" style="--hero-delay: 200ms">
                 The official peer-reviewed journal of the Faculty of Law, Niger Delta University. Promoting rigorous academic discourse on contemporary legal issues.
             </p>
-            <div class="flex flex-wrap gap-4">
+            <div class="hero-in flex flex-wrap gap-4" style="--hero-delay: 320ms">
                 <a href="/current-issue" class="inline-flex items-center px-6 py-3 bg-white text-blue-600 font-semibold rounded-full hover:bg-blue-50 transition shadow-lg">
                     Read Current Issue
                     <svg class="w-5 h-5 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,7 +74,7 @@
 </div>
 
 <!-- Statistics Cards -->
-<section class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
+<section data-reveal-group class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
     <div class="bg-white rounded-2xl shadow-sm p-8 border border-gray-100 hover:shadow-md transition">
         <div class="flex items-center mb-4">
             <div class="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center">
@@ -83,7 +83,7 @@
                 </svg>
             </div>
         </div>
-        <div class="text-4xl font-bold text-gray-900 mb-2">{{ $stats['total_articles'] }}+</div>
+        <div class="text-4xl font-bold text-gray-900 mb-2" data-count="{{ $stats['total_articles'] }}" data-suffix="+">{{ $stats['total_articles'] }}+</div>
         <p class="text-gray-600 text-sm font-medium">ARTICLES PUBLISHED</p>
     </div>
     
@@ -147,9 +147,9 @@
                 </div>
 
                 @if($currentIssue->publishedArticles->count() > 0)
-                    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div data-reveal-group class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
                         @foreach($currentIssue->publishedArticles->take(3) as $article)
-                            <div class="relative p-6 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-gray-100 group/item">
+                            <div class="lift relative p-6 rounded-2xl bg-gray-50 hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-gray-100 group/item">
                                 <h4 class="text-lg font-bold text-gray-900 mb-3 line-clamp-2 group-hover/item:text-blue-600 transition-colors">
                                     <a href="/articles/{{ $article->id }}">{{ $article->title }}</a>
                                 </h4>
@@ -193,9 +193,9 @@
         </a>
     </div>
     
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+    <div data-reveal-group class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
         @foreach($recentArticles->take(3) as $article)
-            <article class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition group">
+            <article class="lift bg-white rounded-2xl shadow-sm border border-gray-100 p-6 hover:shadow-md transition group">
                 <div class="mb-4">
                     <span class="inline-block px-3 py-1 bg-blue-50 text-blue-600 text-xs font-semibold rounded-full uppercase tracking-wide">
                         Law Review

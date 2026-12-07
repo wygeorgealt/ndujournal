@@ -10,3 +10,92 @@
     --font-sans: 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 }
+
+
+/* ---------- Motion ---------- */
+:root {
+    --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Content stays visible unless JS has run (class added in app.js) */
+.js .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 600ms var(--ease-out), transform 600ms var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+}
+.js .reveal.is-visible {
+    opacity: 1;
+    transform: none;
+}
+
+/* Hero: one authored entrance on load */
+.js .hero-in {
+    opacity: 0;
+    transform: translateY(18px);
+    animation: hero-in 800ms var(--ease-out) forwards;
+    animation-delay: var(--hero-delay, 0ms);
+}
+@keyframes hero-in {
+    to { opacity: 1; transform: none; }
+}
+
+/* Reading / scroll progress */
+#scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    z-index: 60;
+    background: #2563eb;
+    transform: scaleX(0);
+    transform-origin: left;
+    pointer-events: none;
+}
+
+/* Nav gains depth once the page scrolls */
+nav.sticky { transition: box-shadow 200ms ease; }
+nav.nav-scrolled { box-shadow: 0 4px 14px -6px rgba(15, 23, 42, 0.18); }
+
+/* Back to top */
+#back-to-top {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 1.25rem;
+    z-index: 50;
+    width: 2.75rem;
+    height: 2.75rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background: #1e3a8a;
+    color: #fff;
+    box-shadow: 0 6px 16px -4px rgba(15, 23, 42, 0.35);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 250ms var(--ease-out), transform 250ms var(--ease-out), background-color 150ms ease;
+}
+#back-to-top.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+#back-to-top:hover { background: #1d4ed8; }
+#back-to-top:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+
+/* Card lift on real pointers only */
+@media (hover: hover) {
+    .lift { transition: transform 250ms var(--ease-out), box-shadow 250ms var(--ease-out); }
+    .lift:hover { transform: translateY(-3px); box-shadow: 0 12px 24px -12px rgba(30, 58, 138, 0.25); }
+}
+
+/* Small touches on browser defaults */
+::selection { background: #bfdbfe; color: #0f172a; }
+:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal, .js .hero-in { opacity: 1; transform: none; transition: none; animation: none; }
+    .lift:hover { transform: none; }
+    #back-to-top { transition: opacity 150ms linear; transform: none; }
+}

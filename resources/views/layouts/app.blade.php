@@ -18,6 +18,7 @@
     @stack('styles')
 </head>
 <body class="bg-gray-50">
+    <div id="scroll-progress" aria-hidden="true"></div>
     <!-- Navigation -->
     <nav x-data="{ mobileMenuOpen: false, searchOpen: false }" class="sticky top-0 z-50 bg-white shadow-sm">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -247,6 +248,12 @@
             </div>
         </div>
     </footer>
+
+    <button id="back-to-top" type="button" aria-label="Back to top">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 15l7-7 7 7"></path>
+        </svg>
+    </button>
 
     @livewireScripts
     @stack('scripts')
