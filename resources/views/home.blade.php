@@ -107,7 +107,8 @@
                 </svg>
             </div>
         </div>
-        <div class="text-4xl font-bold text-gray-900 mb-2">{{ $stats['total_downloads'] > 1000 ? number_format($stats['total_downloads']/1000, 1) . 'k+' : $stats['total_downloads'] }}</div>
+        @php($displayDownloads = max(100, (int) $stats['total_downloads']))
+        <div class="text-4xl font-bold text-gray-900 mb-2" @if($displayDownloads <= 1000) data-count="{{ $displayDownloads }}" data-suffix="+" @endif>{{ $displayDownloads > 1000 ? number_format($displayDownloads / 1000, 1) . 'k+' : $displayDownloads . '+' }}</div>
         <p class="text-gray-600 text-sm font-medium">TOTAL DOWNLOADS</p>
     </div>
 </section>
